@@ -1,0 +1,689 @@
+
+/* =====================================================
+   FRESHROUTE - COMPLETE CSS
+   Fresh, light grocery theme
+===================================================== */
+
+/* ---------- GOOGLE FONT ---------- */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+
+/* ---------- ROOT VARIABLES ---------- */
+
+:root {
+  /* Deep emerald-mint background tones */
+  --bg-deep-forest: #173529;
+  --bg-mid-emerald: #234d3c;
+  --bg-mint-mist: #3b765d;
+
+  /* Glass fill & thick edge highlights */
+  --glass-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.06) 55%,
+    rgba(138, 238, 195, 0.14) 100%
+  );
+  --glass-border: rgba(214, 255, 238, 0.34);
+  --glass-rim-top: rgba(255, 255, 255, 0.55);
+  --glass-mint-underlight: rgba(132, 236, 192, 0.34);
+
+  /* Typography */
+  --text-bright: #f4fbf7;
+  --text-soft: rgba(226, 245, 236, 0.76);
+  --mint-pill-bg: #d9f7e8;
+  --mint-pill-text: #15422e;
+
+  /* Elastic spring curves */
+  --elastic-out: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --elastic-press: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text-bright);
+  background-color: var(--bg-deep-forest);
+  /* Organic layered mint/emerald lighting behind the glass */
+  background-image:
+    radial-gradient(circle at 22% 18%, rgba(86, 174, 136, 0.42), transparent 45%),
+    radial-gradient(circle at 78% 48%, rgba(105, 196, 156, 0.28), transparent 48%),
+    radial-gradient(circle at 48% 88%, rgba(72, 152, 118, 0.35), transparent 50%),
+    linear-gradient(145deg, #163327 0%, #224b3b 48%, #153125 100%);
+  background-attachment: fixed;
+  padding: 28px 36px 48px;
+}
+
+.dashboard-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+/* Header */
+.dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.dash-header h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dash-header p {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+/* =========================================================
+   CORE LIQUID GLASS + ELASTIC CARD
+   ========================================================= */
+.liquid-glass {
+  position: relative;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    /* Top glossy edge */
+    inset 0 1.5px 1px var(--glass-rim-top),
+    /* Left edge refraction */
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.24),
+    /* Mint bottom glow inside the glass */
+    inset 0 -18px 26px -12px var(--glass-mint-underlight),
+    /* Outer soft ambient shadow */
+    0 18px 38px -14px rgba(6, 22, 15, 0.55),
+    0 0 22px -6px rgba(132, 236, 192, 0.16);
+  transform-origin: center center;
+  transition:
+    transform 460ms var(--elastic-out),
+    box-shadow 340ms ease,
+    border-color 240ms ease;
+  will-change: transform;
+  overflow: hidden;
+}
+
+/* Subtle glossy diagonal sheen across top-left */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--mx, 25%) var(--my, 15%),
+    rgba(255, 255, 255, 0.22),
+    transparent 58%
+  );
+  opacity: 0.75;
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+
+.liquid-glass:hover {
+  transform: translateY(-4px) scale(1.012);
+  border-color: rgba(235, 255, 246, 0.58);
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.72),
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.35),
+    inset 0 -20px 30px -10px rgba(145, 245, 202, 0.44),
+    0 24px 44px -14px rgba(5, 19, 13, 0.65),
+    0 0 28px -4px rgba(145, 245, 202, 0.26);
+}
+
+/* Elastic squish on click/tap */
+.liquid-glass:active {
+  transform: scale(0.978, 0.968);
+  transition-duration: 110ms;
+  transition-timing-function: var(--elastic-press);
+}
+
+/* Date badge top right */
+.date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* =========================================================
+   HERO BANNER WITH FROSTED PRODUCE PHOTO
+   ========================================================= */
+.hero-banner {
+  position: relative;
+  min-height: 215px;
+  padding: 36px 42px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  border-radius: 26px;
+}
+
+.hero-banner-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: right center;
+  filter: brightness(0.78) saturate(1.1);
+  z-index: 0;
+}
+
+/* Smooth dark-emerald gradient fade on left + glass frost overlay */
+.hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(22, 52, 39, 0.88) 0%,
+    rgba(28, 66, 49, 0.62) 48%,
+    rgba(35, 78, 59, 0.22) 100%
+  );
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 1;
+}
+
+.hero-banner-content {
+  position: relative;
+  z-index: 2;
+  max-width: 520px;
+}
+
+.hero-banner h2 {
+  margin: 0;
+  font-size: 2.35rem;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-shadow: 0 2px 14px rgba(10, 28, 20, 0.35);
+}
+
+/* =========================================================
+   4-COLUMN KPI ROW
+   ========================================================= */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  padding: 22px;
+}
+
+.kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.kpi-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  font-size: 1.25rem;
+}
+
+.glass-pill {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-bright);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 380ms var(--elastic-out), background 200ms ease;
+}
+
+.glass-pill:hover {
+  transform: scale(1.07);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.kpi-label {
+  font-size: 0.9rem;
+  color: var(--text-bright);
+  margin: 0 0 8px;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+.kpi-sub strong {
+  color: #a9f5d0;
+  font-weight: 600;
+}
+
+/* =========================================================
+   BOTTOM 2-COLUMN PANELS (Discounts & Stock Freshness)
+   ========================================================= */
+.bottom-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+}
+
+.panel-card {
+  padding: 24px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.panel-head h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+
+.panel-head p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.view-link {
+  color: var(--text-bright);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  opacity: 0.88;
+  transition: transform 350ms var(--elastic-out), opacity 200ms ease;
+}
+
+.view-link:hover {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+/* Nested inner glass rows (Fresh Milk, etc.) */
+.glass-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -10px 18px -10px rgba(132, 236, 192, 0.25);
+  transition: transform 420ms var(--elastic-out), background 200ms ease;
+}
+
+.glass-row:hover {
+  transform: translateY(-2px) scale(1.012);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.glass-row:active {
+  transform: scale(0.985);
+  transition-duration: 100ms;
+}
+
+.row-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.thumb-glass {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  font-size: 1.35rem;
+}
+
+.row-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin: 0 0 3px;
+}
+
+.row-meta {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+.row-price-wrap {
+  text-align: right;
+}
+
+.price-now {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.price-old {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+  text-decoration: line-through;
+  margin: 1px 0 4px;
+}
+
+.discount-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--mint-pill-bg);
+  color: var(--mint-pill-text);
+}
+
+/* Stock Freshness Meters */
+.meter-group {
+  margin-bottom: 18px;
+}
+
+.meter-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.meter-labels span:last-child {
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.meter-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b8f7d8 0%, #e4fff2 100%);
+  box-shadow: 0 0 12px rgba(184, 247, 216, 0.65);
+  transition: width 700ms var(--elastic-out);
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 18px;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-banner h2 {
+    font-size: 1.75rem;
+  }
+}
+
+/* =========================================================
+   NAVBAR
+   ========================================================= */
+.fresh-navbar {
+  width: min(1220px, 100%);
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0 auto 28px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 999px;
+  background: rgba(17, 75, 53, 0.96);
+  border: 1px solid rgba(190, 239, 211, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 38px rgba(17, 74, 48, 0.22);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  position: relative;
+  z-index: 100;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #f4fbf7;
+  font-size: 1.12rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #f4fbf7;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(190, 239, 211, 0.3);
+  box-shadow: none;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.brand-name {
+  letter-spacing: -0.02em;
+}
+
+.brand-dot,
+.brand-highlight {
+  color: #a9e8c1;
+}
+
+.nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(7, 52, 36, 0.58);
+  border: 1px solid rgba(190, 239, 211, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 24px rgba(10, 12, 43, 0.12);
+}
+
+.nav-link,
+.contact-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 17px;
+  border-radius: 999px;
+  color: rgba(244, 251, 247, 0.82);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    transform 280ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #12432f;
+  background: #d9f2e3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 8px 18px rgba(5, 38, 25, 0.2);
+}
+
+.nav-link:active,
+.contact-link:active {
+  transform: scale(0.96);
+}
+
+.contact-link {
+  gap: 8px;
+  margin-left: 2px;
+  color: #12432f;
+  background: #d9f2e3;
+  border: 1px solid rgba(217, 242, 227, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.contact-link span {
+  font-size: 1rem;
+}
+
+.menu-toggle {
+  width: 42px;
+  height: 42px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid rgba(214, 255, 238, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.10);
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: #f4fbf7;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.menu-toggle.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+@media (max-width: 980px) {
+  .fresh-navbar {
+    flex-wrap: wrap;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .nav-pill {
+    width: 100%;
+    max-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0;
+    padding: 0 5px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 16px;
+    background: rgba(7, 52, 36, 0.98);
+    opacity: 0;
+    transition:
+      max-height 300ms ease,
+      opacity 180ms ease,
+      padding 300ms ease,
+      border 300ms ease;
+  }
+
+  .nav-pill.open {
+    max-height: 360px;
+    padding: 5px;
+    border: 1px solid rgba(190, 239, 211, 0.22);
+    opacity: 1;
+  }
+
+  .nav-link,
+  .contact-link {
+    width: 100%;
+  }
+
+  .contact-link {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .fresh-navbar {
+    min-height: 64px;
+    margin-bottom: 20px;
+    padding: 8px 8px 8px 12px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav-pill {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-link {
+    grid-column: auto;
+  }
+}

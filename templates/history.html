@@ -1,0 +1,855 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            /* Mid-mint green palette matching your latest screenshot */
+            --mint-bg-top: #c6eed9;
+            --mint-bg-mid: #b6e5cc;
+            --mint-bg-bot: #a5dcc0;
+
+            --glass-surface: linear-gradient(
+                155deg,
+                rgba(246, 255, 251, 0.80) 0%,
+                rgba(225, 249, 236, 0.66) 60%,
+                rgba(202, 241, 221, 0.72) 100%
+            );
+            --glass-sub: rgba(246, 255, 251, 0.68);
+            --glass-border: rgba(255, 255, 255, 0.94);
+            --glass-rim: rgba(255, 255, 255, 0.98);
+            --glass-glow: rgba(56, 176, 122, 0.22);
+
+            --green: #16845f;
+            --green-dark: #0e6246;
+            --green-pill: #d4f4e4;
+
+            --text: #133022;
+            --muted: #4a6b5b;
+
+            --elastic-ease: cubic-bezier(0.22, 1.38, 0.36, 1);
+            --press-ease: cubic-bezier(0.3, 0.72, 0.2, 1);
+            --shadow:
+                inset 0 1.5px 1px var(--glass-rim),
+                inset 1px 0 1px rgba(255, 255, 255, 0.72),
+                inset 0 -14px 22px -12px var(--glass-glow),
+                0 12px 28px -12px rgba(17, 74, 48, 0.14);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif;
+            background-color: var(--mint-bg-mid);
+            background-image:
+                radial-gradient(circle at 14% 10%, rgba(114, 212, 164, 0.34), transparent 45%),
+                radial-gradient(circle at 86% 22%, rgba(145, 228, 188, 0.36), transparent 48%),
+                linear-gradient(180deg, var(--mint-bg-top) 0%, var(--mint-bg-mid) 52%, var(--mint-bg-bot) 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-variant-numeric: tabular-nums;
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* Core mid-mint glass + elastic physics */
+        .glass-elastic {
+            position: relative;
+            background: var(--glass-surface);
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            transform-origin: center center;
+            transition:
+                transform 450ms var(--elastic-ease),
+                box-shadow 300ms ease,
+                border-color 220ms ease,
+                background 220ms ease;
+            will-change: transform;
+        }
+
+        .glass-elastic::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                circle at var(--mx, 22%) var(--my, 15%),
+                rgba(255, 255, 255, 0.55),
+                transparent 58%
+            );
+            opacity: 0.72;
+            pointer-events: none;
+        }
+
+        .glass-elastic:hover {
+            transform: translateY(-4px) scale(1.012);
+            border-color: #ffffff;
+            box-shadow:
+                inset 0 2px 1.5px #ffffff,
+                inset 1px 0 1px rgba(255, 255, 255, 0.8),
+                inset 0 -16px 26px -10px rgba(56, 176, 122, 0.32),
+                0 18px 34px -14px rgba(17, 74, 48, 0.2);
+        }
+
+        .glass-elastic:active {
+            transform: scale(0.978, 0.968);
+            transition-duration: 110ms;
+            transition-timing-function: var(--press-ease);
+        }
+
+        .elastic-btn {
+            transition: transform 380ms var(--elastic-ease), box-shadow 220ms ease, background 200ms ease;
+        }
+
+        .elastic-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+
+        .elastic-btn:active {
+            transform: scale(0.95);
+            transition-duration: 100ms;
+            transition-timing-function: var(--press-ease);
+        }
+
+        .hist-wrap {
+            max-width: 1240px;
+            margin: 24px auto 64px;
+            padding: 0 24px;
+        }
+
+        /* Sub-header workspace strip */
+        .hist-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 22px;
+            border-radius: 20px;
+            margin-bottom: 26px;
+        }
+
+        .hist-breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .hist-breadcrumb strong {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .hist-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hist-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            transition: transform 340ms var(--elastic-ease), background 200ms ease;
+        }
+
+        .hist-search:focus-within {
+            background: #ffffff;
+            transform: scale(1.015);
+        }
+
+        .hist-search input {
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 12px;
+            width: 175px;
+        }
+
+        .hist-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 12px;
+            color: var(--green-dark);
+            background: var(--glass-sub);
+            border: 2px solid #ffffff;
+        }
+
+        /* Title & top actions */
+        .hist-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .hist-eyebrow {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--green-dark);
+            margin-bottom: 6px;
+        }
+
+        .hist-header h1 {
+            font-size: clamp(28px, 3.2vw, 38px);
+            font-weight: 800;
+            letter-spacing: -1.3px;
+            color: var(--text);
+        }
+
+        .hist-header p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .hist-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-soft {
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px rgba(17, 74, 48, 0.1);
+        }
+
+        .btn-soft:hover {
+            background: #ffffff;
+        }
+
+        .btn-danger-soft {
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #9e2d2d;
+            background: rgba(255, 240, 240, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px rgba(17, 74, 48, 0.1);
+        }
+
+        .btn-danger-soft:hover {
+            background: #ffe8e8;
+        }
+
+        /* Point 1: 4 Summary KPI Glass Cards */
+        .hist-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-box {
+            padding: 22px;
+            border-radius: 22px;
+            overflow: hidden;
+        }
+
+        .kpi-box::after {
+            content: "";
+            position: absolute;
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            right: -38px;
+            bottom: -52px;
+            background: rgba(88, 198, 146, 0.25);
+            pointer-events: none;
+            transition: transform 500ms var(--elastic-ease);
+        }
+
+        .kpi-box:hover::after {
+            transform: scale(1.4);
+        }
+
+        .kpi-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .kpi-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            background: var(--glass-sub);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            color: var(--green-dark);
+        }
+
+        .kpi-num {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--text);
+            position: relative;
+            z-index: 1;
+        }
+
+        .kpi-foot {
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--green-dark);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Point 2: Filter Bar & Tabs */
+        .ledger-card {
+            padding: 26px;
+            border-radius: 24px;
+        }
+
+        .filter-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .tab-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tab-pill {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.56);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+            transition: transform 360ms var(--elastic-ease), background 200ms ease, color 200ms ease;
+        }
+
+        .tab-pill:hover {
+            transform: translateY(-2px) scale(1.03);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .tab-pill.active {
+            background: var(--green);
+            border-color: var(--green);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(22, 132, 95, 0.24);
+        }
+
+        .right-filters {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .glass-select {
+            height: 38px;
+            padding: 0 13px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        /* Ledger Table + Day Dividers */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.42);
+            backdrop-filter: blur(10px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        thead {
+            background: rgba(255, 255, 255, 0.64);
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 16px;
+            border-top: 1px solid rgba(19, 48, 34, 0.08);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .day-divider td {
+            background: rgba(222, 249, 236, 0.78);
+            color: var(--green-dark);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 10px 16px;
+        }
+
+        tbody tr.log-row {
+            transition: background 220ms ease;
+        }
+
+        tbody tr.log-row:hover {
+            background: rgba(255, 255, 255, 0.62);
+        }
+
+        .time-main {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .time-sub {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Soft pastel glass badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .badge-good {
+            background: #d4f4e4;
+            color: #0e6246;
+        }
+
+        .badge-near {
+            background: #fff0cc;
+            color: #965b0a;
+        }
+
+        .badge-critical {
+            background: #ffe4e4;
+            color: #ad3434;
+        }
+
+        .badge-estimate {
+            background: #e3f2fd;
+            color: #1f5c99;
+        }
+
+        .price-flow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 800;
+        }
+
+        .price-old {
+            color: var(--muted);
+            text-decoration: line-through;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .revert-btn {
+            padding: 6px 10px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--green-dark);
+            font-size: 11px;
+            font-weight: 700;
+            transition: transform 320ms var(--elastic-ease), background 200ms ease;
+        }
+
+        .revert-btn:hover {
+            background: #ffffff;
+            transform: scale(1.06);
+        }
+
+        .revert-btn:active {
+            transform: scale(0.94);
+            transition-duration: 90ms;
+        }
+
+        /* Glass confirmation modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 46, 32, 0.32);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 120;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .confirm-card {
+            max-width: 410px;
+            width: 100%;
+            padding: 26px;
+            border-radius: 22px;
+        }
+
+        .confirm-card h3 {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .confirm-card p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: rgba(19, 48, 34, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #ffffff;
+            padding: 13px 18px;
+            border-radius: 13px;
+            font-size: 12px;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: transform 350ms var(--elastic-ease), opacity 250ms ease;
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 1020px) {
+            .hist-kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hist-kpis {
+                grid-template-columns: 1fr;
+            }
+            .hist-topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+
+    <div class="hist-wrap">
+
+        <!-- Sub-header bar -->
+        <div class="hist-topbar glass-elastic">
+            <div class="hist-breadcrumb">
+                Workspace / <strong>History</strong>
+            </div>
+
+            <div class="hist-topbar-right">
+                <form class="hist-search" method="get" action="{% url 'History' %}">
+                    <span>⌕</span>
+                    <input type="search" id="historySearch" name="q" value="{{ history_filters.q }}" placeholder="Search product or action...">
+                    <input type="hidden" name="action" value="{{ history_filters.action }}">
+                    <input type="hidden" name="window" value="{{ history_filters.window }}">
+                </form>
+                <div class="hist-avatar">FR</div>
+            </div>
+        </div>
+
+        <!-- Page title & export/clear actions -->
+        <header class="hist-header">
+            <div>
+                <div class="hist-eyebrow">FreshRoute / Activity Ledger</div>
+                <h1>History</h1>
+                <p>Estimates and discounts applied, grouped cleanly with financial impact.</p>
+            </div>
+
+            <div class="hist-actions">
+                <a class="btn-soft elastic-btn" id="exportCsvBtn" href="{% url 'history_export' %}?{{ request.GET.urlencode }}">↓ Export CSV</a>
+                <button type="button" class="btn-danger-soft elastic-btn" id="openClearModalBtn">Clear history</button>
+            </div>
+        </header>
+
+        <!-- Point 1: Summary KPI Roll-Ups -->
+        <section class="hist-kpis">
+            <div class="kpi-box glass-elastic" data-elastic-tilt>
+                <div class="kpi-top">
+                    <span>Revenue Recovered</span>
+                    <span class="kpi-icon">₹</span>
+                </div>
+                <div class="kpi-num" id="kpiRecovered">₹{{ revenue_recovered }}</div>
+                <div class="kpi-foot">From discounted near-expiry stock</div>
+            </div>
+
+            <div class="kpi-box glass-elastic" data-elastic-tilt>
+                <div class="kpi-top">
+                    <span>Total Actions Logged</span>
+                    <span class="kpi-icon">☰</span>
+                </div>
+                <div class="kpi-num" id="kpiTotalLogs">{{ total_actions }}</div>
+                <div class="kpi-foot">Discounts &amp; shelf-life checks</div>
+            </div>
+
+            <div class="kpi-box glass-elastic" data-elastic-tilt>
+                <div class="kpi-top">
+                    <span>Average Markdown</span>
+                    <span class="kpi-icon">%</span>
+                </div>
+                <div class="kpi-num" id="kpiAvgDiscount">{{ average_markdown }}%</div>
+                <div class="kpi-foot">Balanced margin vs. clearance</div>
+            </div>
+
+            <div class="kpi-box glass-elastic" data-elastic-tilt>
+                <div class="kpi-top">
+                    <span>Waste Prevented</span>
+                    <span class="kpi-icon">🌿</span>
+                </div>
+                <div class="kpi-num" id="kpiPrevented">{{ waste_prevented }} batches</div>
+                <div class="kpi-foot">Cleared ahead of expiry</div>
+            </div>
+        </section>
+
+        <!-- Main Ledger Card -->
+        <section class="ledger-card glass-elastic">
+
+            <!-- Point 2: Filter Tabs + Window Selector -->
+            <form class="filter-toolbar" method="get" action="{% url 'History' %}" id="historyFilterForm">
+                <input type="hidden" name="q" value="{{ history_filters.q }}">
+                <div class="tab-pills" role="tablist">
+                    <button type="submit" class="tab-pill{% if history_filters.action == 'all' %} active{% endif %}" name="action" value="all">All Activity</button>
+                    <button type="submit" class="tab-pill{% if history_filters.action == 'discount' %} active{% endif %}" name="action" value="discount">Discounts Applied</button>
+                    <button type="submit" class="tab-pill{% if history_filters.action == 'estimate' %} active{% endif %}" name="action" value="estimate">Shelf-Life Estimates</button>
+                    <button type="submit" class="tab-pill{% if history_filters.action == 'critical' %} active{% endif %}" name="action" value="critical">Critical / Near Expiry</button>
+                </div>
+
+                <div class="right-filters">
+                    <select class="glass-select" id="windowFilter" name="window">
+                        <option value="all">All dates</option>
+                        <option value="today"{% if history_filters.window == "today" %} selected{% endif %}>Today</option>
+                        <option value="7d"{% if history_filters.window == "7d" %} selected{% endif %}>Last 7 days</option>
+                    </select>
+                    <button type="submit" class="tab-pill">Apply</button>
+                </div>
+            </form>
+
+            <!-- Point 3 & 4: Ledger Table with Day Dividers, Before->After Price & Revert -->
+            <div class="table-wrap">
+                <table id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Product</th>
+                            <th>Action</th>
+                            <th>Remaining</th>
+                            <th>Status</th>
+                            <th>Discount</th>
+                            <th>Price (Before → After)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyBody">
+                        {% for entry in history_items %}
+                        <tr class="log-row"
+                            data-type="{{ entry.action_type|default:'discount' }}"
+                            data-status="{{ entry.status_key|default:'good' }}"
+                            data-window="{{ entry.window_key|default:'7d' }}">
+                            <td>
+                                <div class="time-main">{{ entry.timestamp_short }}</div>
+                                <div class="time-sub">{{ entry.relative_time }}</div>
+                            </td>
+                            <td><strong>{{ entry.product_name }}</strong></td>
+                            <td>{{ entry.action_label }}</td>
+                            <td>{{ entry.remaining_days }}</td>
+                            <td><span class="badge badge-{{ entry.status_key }}">{{ entry.status_label|default:"—" }}</span></td>
+                            <td>{{ entry.discount_pct|default:"0" }}%</td>
+                            <td>
+                                <span class="price-flow">
+                                    <span class="price-old">₹{{ entry.original_price }}</span>
+                                    <span>₹{{ entry.final_price }}</span>
+                                </span>
+                            </td>
+                            <td>
+                                {% if entry.action_type == "discount" and not entry.is_reverted and entry.product_id %}
+                                <form method="post" action="{% url 'history_revert' entry.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="revert-btn">Revert</button>
+                                </form>
+                                {% elif entry.is_reverted %}
+                                Reverted
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8">No activity matches your filters.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Safe Confirmation Modal for Clear History -->
+    <div class="modal-backdrop" id="clearModal">
+        <div class="confirm-card glass-elastic">
+            <h3>Clear activity history?</h3>
+            <p>This clears history entries. Active discounts stay in the ledger so they can still be reverted.</p>
+            <div class="confirm-actions">
+                <button type="button" class="btn-soft elastic-btn" id="cancelClearBtn">Cancel</button>
+                <form method="post" action="{% url 'history_clear' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-danger-soft elastic-btn" id="confirmClearBtn">Yes, clear</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // 1. Elastic hover tilt & sheen
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            document.querySelectorAll(".glass-elastic").forEach((card) => {
+                let rafId = null;
+                card.addEventListener("pointermove", (e) => {
+                    if (e.pointerType !== "mouse") return;
+                    const rect = card.getBoundingClientRect();
+                    const relX = (e.clientX - rect.left) / rect.width;
+                    const relY = (e.clientY - rect.top) / rect.height;
+                    const normX = relX - 0.5;
+                    const normY = relY - 0.5;
+                    const tilt = card.offsetWidth > 540 ? 2.0 : 4.5;
+
+                    if (rafId) cancelAnimationFrame(rafId);
+                    rafId = requestAnimationFrame(() => {
+                        card.style.setProperty("--mx", `${(relX * 100).toFixed(1)}%`);
+                        card.style.setProperty("--my", `${(relY * 100).toFixed(1)}%`);
+                        card.style.transition = "transform 110ms ease-out";
+                        card.style.transform = `
+                            perspective(950px)
+                            translateY(-3px)
+                            rotateX(${(-normY * tilt).toFixed(2)}deg)
+                            rotateY(${(normX * tilt).toFixed(2)}deg)
+                            scale(1.01)
+                        `;
+                    });
+                });
+
+                card.addEventListener("pointerleave", () => {
+                    if (rafId) cancelAnimationFrame(rafId);
+                    card.style.transition = "transform 520ms cubic-bezier(0.22, 1.42, 0.36, 1)";
+                    card.style.transform = "";
+                    card.style.removeProperty("--mx");
+                    card.style.removeProperty("--my");
+                });
+            });
+        }
+
+        // Filters are submitted to Django so the page and CSV use the same result set.
+        const windowFilter = document.getElementById("windowFilter");
+        windowFilter?.addEventListener("change", () => {
+            document.getElementById("historyFilterForm")?.requestSubmit();
+        });
+
+        const clearModal = document.getElementById("clearModal");
+        document.getElementById("openClearModalBtn")?.addEventListener("click", () => clearModal.classList.add("open"));
+        document.getElementById("cancelClearBtn")?.addEventListener("click", () => clearModal.classList.remove("open"));
+    });
+    </script>
+
+</div>
+{% endblock %}
+```[cite: 2, 4, 9, 10, 11]

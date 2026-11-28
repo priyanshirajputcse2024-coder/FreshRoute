@@ -1,0 +1,1496 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FreshRoute | Grocery Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --bg-deep: #153125;
+        --bg-mid: #224c3a;
+        --bg-mint-glow: rgba(124, 232, 186, 0.28);
+
+        --glass-fill: linear-gradient(
+            155deg,
+            rgba(255, 255, 255, 0.16) 0%,
+            rgba(255, 255, 255, 0.06) 55%,
+            rgba(132, 236, 192, 0.15) 100%
+        );
+        --glass-row-fill: rgba(255, 255, 255, 0.10);
+        --glass-border: rgba(214, 255, 238, 0.34);
+        --glass-rim: rgba(255, 255, 255, 0.55);
+        --glass-underlight: rgba(132, 236, 192, 0.34);
+
+        --green: #69e2a6;
+        --green-bright: #b9f8d9;
+        --green-dark: #153d2b;
+        --green-pill-bg: #d7f7e7;
+
+        --text: #f3fbf7;
+        --muted: rgba(223, 245, 234, 0.74);
+
+        --elastic-spring: cubic-bezier(0.22, 1.38, 0.36, 1);
+        --elastic-press: cubic-bezier(0.3, 0.72, 0.2, 1);
+        --radius: 24px;
+    }
+
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background-color: var(--bg-deep);
+        background-image:
+            radial-gradient(circle at 18% 12%, rgba(92, 186, 145, 0.34), transparent 45%),
+            radial-gradient(circle at 82% 45%, rgba(116, 212, 170, 0.22), transparent 48%),
+            radial-gradient(circle at 50% 90%, rgba(72, 158, 121, 0.30), transparent 52%),
+            linear-gradient(150deg, #142f24 0%, #214a39 52%, #132d22 100%);
+        background-attachment: fixed;
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* Soft ambient mint pools */
+    .background-glow {
+        position: fixed;
+        width: 480px;
+        height: 480px;
+        border-radius: 50%;
+        filter: blur(110px);
+        opacity: 0.28;
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .glow-one {
+        background: #7be3b5;
+        top: -150px;
+        right: -110px;
+    }
+
+    .glow-two {
+        background: #52bd8e;
+        bottom: -160px;
+        left: -120px;
+    }
+
+    /* Thick liquid glass + elastic physics */
+    .glass-elastic {
+        position: relative;
+        background: var(--glass-fill);
+        backdrop-filter: blur(20px) saturate(145%);
+        -webkit-backdrop-filter: blur(20px) saturate(145%);
+        border: 1px solid var(--glass-border);
+        box-shadow:
+            inset 0 1.5px 1px var(--glass-rim),
+            inset 1.5px 0 1px rgba(255, 255, 255, 0.24),
+            inset 0 -18px 26px -12px var(--glass-underlight),
+            0 18px 38px -14px rgba(5, 19, 13, 0.58),
+            0 0 22px -6px var(--bg-mint-glow);
+        transform-origin: center center;
+        transition:
+            transform 460ms var(--elastic-spring),
+            box-shadow 320ms ease,
+            border-color 220ms ease,
+            background 240ms ease;
+        will-change: transform;
+    }
+
+    .glass-elastic::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(
+            circle at var(--mx, 25%) var(--my, 15%),
+            rgba(255, 255, 255, 0.22),
+            transparent 58%
+        );
+        opacity: 0.75;
+        pointer-events: none;
+    }
+
+    .glass-elastic:hover {
+        transform: translateY(-4px) scale(1.012);
+        border-color: rgba(235, 255, 246, 0.56);
+        box-shadow:
+            inset 0 2px 1.5px rgba(255, 255, 255, 0.72),
+            inset 1.5px 0 1px rgba(255, 255, 255, 0.35),
+            inset 0 -20px 30px -10px rgba(145, 245, 202, 0.44),
+            0 24px 44px -14px rgba(5, 19, 13, 0.68),
+            0 0 28px -4px rgba(145, 245, 202, 0.25);
+    }
+
+    .glass-elastic:active {
+        transform: scale(0.978, 0.968);
+        transition-duration: 110ms;
+        transition-timing-function: var(--elastic-press);
+    }
+
+    .elastic-btn {
+        transition: transform 380ms var(--elastic-spring), box-shadow 220ms ease, background 200ms ease;
+    }
+
+    .elastic-btn:hover {
+        transform: translateY(-2px) scale(1.03);
+    }
+
+    .elastic-btn:active {
+        transform: scale(0.96);
+        transition-duration: 100ms;
+        transition-timing-function: var(--elastic-press);
+    }
+
+    /* MAIN */
+    .main {
+        width: min(1440px, 94%);
+        margin: 38px auto 70px;
+    }
+
+    /* HERO */
+    .hero {
+        min-height: 310px;
+        display: flex;
+        align-items: center;
+        padding: 48px;
+        border-radius: 30px;
+        overflow: hidden;
+        position: relative;
+        background:
+            linear-gradient(
+                90deg,
+                rgba(19, 52, 37, 0.92),
+                rgba(33, 86, 61, 0.68),
+                rgba(33, 86, 61, 0.18)
+            ),
+            url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=85");
+        background-size: cover;
+        background-position: center;
+        border: 1px solid rgba(214, 255, 238, 0.36);
+        box-shadow:
+            inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+            inset 0 -18px 30px -12px rgba(132, 236, 192, 0.35),
+            0 22px 46px rgba(6, 22, 15, 0.55);
+    }
+
+    .hero-content {
+        max-width: 620px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #e8fff4;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 22px;
+    }
+
+    .hero h1 {
+        font-size: clamp(32px, 4vw, 53px);
+        line-height: 1.12;
+        letter-spacing: -2px;
+        color: #ffffff;
+        margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+        color: var(--green-bright);
+    }
+
+    .hero p {
+        font-size: 16px;
+        line-height: 1.8;
+        color: rgba(244, 255, 249, 0.85);
+        max-width: 510px;
+        margin-bottom: 28px;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: none;
+        text-decoration: none;
+        padding: 13px 20px;
+        border-radius: 13px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .button-white {
+        background: var(--green-pill-bg);
+        color: var(--green-dark);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+
+    .button-white:hover {
+        box-shadow: 0 12px 26px rgba(132, 236, 192, 0.28);
+    }
+
+    .button-outline {
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(12px);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .button-outline:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* SECTION HEADING */
+    .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 38px 0 20px;
+    }
+
+    .section-heading h2 {
+        font-size: 23px;
+        letter-spacing: -0.7px;
+        font-weight: 750;
+    }
+
+    .section-heading p {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 7px;
+    }
+
+    .date-label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* STAT CARDS */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+    }
+
+    .stat-card {
+        border-radius: 22px;
+        padding: 24px;
+        overflow: hidden;
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        font-size: 22px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .stat-trend {
+        font-size: 12px;
+        font-weight: 700;
+        color: #eafff5;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        padding: 7px 11px;
+        border-radius: 20px;
+        transition: transform 360ms var(--elastic-spring);
+    }
+
+    .stat-trend:hover {
+        transform: scale(1.08);
+    }
+
+    .stat-number {
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -1.2px;
+        margin-bottom: 8px;
+        color: #ffffff;
+    }
+
+    .stat-title {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .stat-bottom {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .stat-bottom strong {
+        color: var(--green-bright);
+    }
+
+    /* DASHBOARD GRID */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 20px;
+        margin-top: 22px;
+    }
+
+    .panel {
+        border-radius: var(--radius);
+        padding: 26px;
+    }
+
+    .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .panel-header h3 {
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: -0.4px;
+    }
+
+    .panel-header p {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 6px;
+    }
+
+    .view-link {
+        color: var(--green-bright);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: transform 340ms var(--elastic-spring);
+    }
+
+    .view-link:hover {
+        transform: translateX(3px);
+    }
+
+    /* DISCOUNT ITEMS */
+    .discount-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .discount-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        border-radius: 17px;
+        background: var(--glass-row-fill);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.4),
+            inset 0 -10px 18px -10px rgba(132, 236, 192, 0.22);
+        transition: transform 420ms var(--elastic-spring), background 200ms ease, border-color 200ms ease;
+    }
+
+    .discount-item:hover {
+        transform: translateY(-2px) scale(1.012);
+        border-color: rgba(235, 255, 246, 0.48);
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    .discount-item:active {
+        transform: scale(0.985);
+        transition-duration: 100ms;
+    }
+
+    .product-image {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        font-size: 29px;
+    }
+
+    .product-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .product-info h4 {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .product-info p {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .product-price {
+        text-align: right;
+        flex-shrink: 0;
+    }
+
+    .product-price strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .product-price del {
+        color: rgba(223, 245, 234, 0.55);
+        font-size: 12px;
+        display: block;
+        margin-top: 4px;
+    }
+
+    .discount-badge {
+        display: inline-block;
+        margin-top: 6px;
+        padding: 5px 8px;
+        background: var(--green-pill-bg);
+        color: var(--green-dark);
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .apply-btn {
+        background: linear-gradient(135deg, #63dfa2, #38b377);
+        color: #0d291c;
+        width: 100%;
+        margin-top: 20px;
+        box-shadow: 0 10px 24px rgba(24, 118, 72, 0.35);
+    }
+
+    /* FRESHNESS */
+    .freshness-list {
+        display: flex;
+        flex-direction: column;
+        gap: 23px;
+    }
+
+    .freshness-row {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .freshness-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .freshness-label span:last-child {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .progress-track {
+        width: 100%;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 20px;
+        transition: width 0.8s var(--elastic-spring);
+    }
+
+    .fresh { background: #8ef5c2; box-shadow: 0 0 10px rgba(142, 245, 194, 0.45); }
+    .good { background: #b8f7d8; }
+    .near { background: #f2c96b; }
+    .critical { background: #f08e84; }
+    .expired { background: #9db0a6; }
+
+    .freshness-note {
+        margin-top: 25px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.09);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 14px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .freshness-note strong {
+        color: var(--green-bright);
+    }
+
+    /* INVENTORY TABLE */
+    .table-panel {
+        margin-top: 22px;
+    }
+
+    .table-tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .search-box {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .search-box input {
+        border: none;
+        outline: none;
+        background: transparent;
+        font-family: inherit;
+        font-size: 13px;
+        width: 150px;
+        color: var(--text);
+    }
+
+    .search-box input::placeholder {
+        color: var(--muted);
+    }
+
+    .filter-select {
+        padding: 11px 13px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 12px;
+        background: rgba(23, 55, 41, 0.85);
+        font-family: inherit;
+        font-size: 13px;
+        color: var(--text);
+        outline: none;
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    th {
+        text-align: left;
+        padding: 15px 12px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    td {
+        padding: 17px 12px;
+        font-size: 13px;
+        font-weight: 500;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    tbody tr:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .table-product {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+    }
+
+    .table-emoji {
+        width: 39px;
+        height: 39px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        font-size: 21px;
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 9px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-fresh {
+        background: rgba(132, 236, 192, 0.2);
+        color: #9df5ca;
+    }
+
+    .status-near {
+        background: rgba(242, 201, 107, 0.2);
+        color: #f7d688;
+    }
+
+    .status-critical {
+        background: rgba(240, 142, 132, 0.22);
+        color: #ffa9a0;
+    }
+
+    .status-expired {
+        background: rgba(255, 255, 255, 0.12);
+        color: #b5c7be;
+    }
+
+    .table-action {
+        border: none;
+        background: transparent;
+        color: var(--green-bright);
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+        transition: transform 300ms var(--elastic-spring);
+    }
+
+    .table-action:hover {
+        transform: scale(1.1);
+    }
+
+    /* FOOTER */
+    .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 28px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .footer-brand {
+        color: var(--green-bright);
+        font-weight: 800;
+    }
+
+    /* TOAST */
+    .toast {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        background: rgba(20, 56, 40, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(214, 255, 238, 0.35);
+        color: #ffffff;
+        padding: 16px 22px;
+        border-radius: 14px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0;
+        transform: translateY(20px);
+        pointer-events: none;
+        transition: 0.3s var(--elastic-spring);
+        z-index: 200;
+    }
+
+    .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero {
+            padding: 38px;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .main {
+            width: 92%;
+            margin-top: 25px;
+        }
+
+        .hero {
+            min-height: 360px;
+            padding: 28px;
+            background-position: 60% center;
+        }
+
+        .hero h1 {
+            font-size: 35px;
+        }
+
+        .hero p {
+            font-size: 14px;
+        }
+
+        .section-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .stats-grid {
+            gap: 12px;
+        }
+
+        .stat-card {
+            padding: 18px;
+            border-radius: 18px;
+        }
+
+        .stat-number {
+            font-size: 27px;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            font-size: 19px;
+        }
+
+        .stat-trend {
+            font-size: 10px;
+        }
+
+        .panel {
+            padding: 20px;
+        }
+
+        .panel-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .table-tools {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+        }
+
+        .search-box input {
+            width: 100%;
+        }
+
+        .footer {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero h1 {
+            font-size: 30px;
+        }
+
+        .product-image {
+            width: 45px;
+            height: 45px;
+            font-size: 23px;
+        }
+
+        .product-info h4 {
+            font-size: 12px;
+        }
+
+        .product-price strong {
+            font-size: 13px;
+        }
+    }
+
+    /* Inventory-matching mint theme */
+    :root {
+        --bg-deep: #add8c7;
+        --bg-mid: #bee2d3;
+        --bg-mint-glow: rgba(72, 184, 134, 0.24);
+        --glass-fill: linear-gradient(
+            155deg,
+            rgba(255, 255, 255, 0.66) 0%,
+            rgba(255, 255, 255, 0.45) 55%,
+            rgba(210, 247, 229, 0.56) 100%
+        );
+        --glass-row-fill: rgba(255, 255, 255, 0.46);
+        --glass-border: rgba(255, 255, 255, 0.84);
+        --glass-rim: rgba(255, 255, 255, 0.94);
+        --glass-underlight: rgba(72, 184, 134, 0.24);
+        --green: #16845f;
+        --green-bright: #16845f;
+        --green-dark: #0d6246;
+        --green-pill-bg: #dcf5e8;
+        --text: #143326;
+        --muted: #466858;
+    }
+
+    body {
+        font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+        background-color: #bee2d3;
+        background-image:
+            radial-gradient(circle at 14% 12%, rgba(92, 196, 148, 0.34), transparent 45%),
+            radial-gradient(circle at 86% 24%, rgba(138, 222, 182, 0.38), transparent 48%),
+            radial-gradient(circle at 52% 92%, rgba(76, 180, 132, 0.28), transparent 52%),
+            linear-gradient(180deg, #cdebe0 0%, #bee2d3 52%, #add8c7 100%);
+        color: #143326;
+    }
+
+    .glass-elastic {
+        background: var(--glass-fill);
+        border: 1px solid var(--glass-border);
+        box-shadow:
+            inset 0 1.5px 1px var(--glass-rim),
+            inset 1px 0 1px rgba(255, 255, 255, 0.55),
+            inset 0 -14px 22px -12px var(--glass-underlight),
+            0 14px 32px -12px rgba(17, 74, 48, 0.16);
+    }
+
+    .glass-elastic::before {
+        background: radial-gradient(
+            circle at var(--mx, 22%) var(--my, 15%),
+            rgba(255, 255, 255, 0.48),
+            transparent 58%
+        );
+    }
+
+    .hero {
+        background:
+            linear-gradient(
+                90deg,
+                rgba(12, 31, 23, 0.82),
+                rgba(15, 44, 31, 0.62),
+                rgba(18, 52, 37, 0.34)
+            ),
+            url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1800&q=85");
+        background-size: cover;
+        background-position: center;
+        border: 1px solid rgba(255, 255, 255, 0.84);
+        box-shadow:
+            inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+            inset 0 -14px 22px -12px rgba(72, 184, 134, 0.24),
+            0 14px 32px -12px rgba(17, 74, 48, 0.16);
+    }
+
+    .hero-label {
+        background: rgba(12, 31, 23, 0.48);
+        border: 1px solid rgba(214, 255, 238, 0.34);
+        color: #b9f8d9;
+    }
+
+    .hero h1,
+    .hero h1 span {
+        color: #ffffff;
+    }
+
+    .hero h1 span {
+        color: #b9f8d9;
+    }
+
+    .hero p {
+        color: rgba(255, 255, 255, 0.88);
+    }
+
+    .button-white,
+    .discount-badge {
+        background: #dcf5e8;
+        color: #0d6246;
+        box-shadow: 0 8px 22px rgba(17, 74, 48, 0.14);
+    }
+
+    .button-outline {
+        background: rgba(255, 255, 255, 0.52);
+        color: #143326;
+        border: 1px solid rgba(255, 255, 255, 0.84);
+    }
+
+    .button-outline:hover {
+        background: rgba(255, 255, 255, 0.72);
+    }
+
+    .stat-icon,
+    .product-image,
+    .table-emoji {
+        background: rgba(255, 255, 255, 0.52);
+        border: 1px solid rgba(255, 255, 255, 0.84);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    }
+
+    .dashboard-icon {
+        display: block;
+        width: 25px;
+        height: 25px;
+        color: #16845f;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .product-image .dashboard-icon {
+        width: 35px;
+        height: 35px;
+        stroke-width: 1.65;
+    }
+
+    .table-emoji .dashboard-icon {
+        width: 23px;
+        height: 23px;
+        stroke-width: 1.7;
+    }
+
+    .stat-trend,
+    .discount-item,
+    .progress-track,
+    .freshness-note,
+    .search-box,
+    .filter-select {
+        background: rgba(255, 255, 255, 0.46);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        color: #143326;
+    }
+
+    .stat-number,
+    .section-heading h2,
+    .panel-header h3,
+    .product-info h4,
+    .freshness-label,
+    .table-product {
+        color: #143326;
+    }
+
+    .stat-trend,
+    .stat-bottom,
+    .stat-bottom strong,
+    .view-link,
+    .freshness-note strong,
+    .table-action,
+    .footer-brand {
+        color: #16845f;
+    }
+
+    .product-price del,
+    th,
+    .section-heading p,
+    .panel-header p,
+    .product-info p,
+    .freshness-label span:last-child,
+    .footer {
+        color: #466858;
+    }
+
+    .search-box input,
+    .filter-select {
+        color: #143326;
+    }
+
+    .search-box input::placeholder {
+        color: #466858;
+    }
+
+    th {
+        border-bottom: 1px solid rgba(22, 132, 95, 0.12);
+    }
+
+    td {
+        border-bottom: 1px solid rgba(22, 132, 95, 0.08);
+    }
+
+    tbody tr:hover {
+        background: rgba(255, 255, 255, 0.28);
+    }
+
+    .status-fresh {
+        background: rgba(22, 132, 95, 0.12);
+        color: #16845f;
+    }
+
+    .status-good {
+        background: rgba(22, 132, 95, 0.10);
+        color: #337d60;
+    }
+
+    .status-near {
+        background: rgba(201, 121, 20, 0.12);
+        color: #c97914;
+    }
+
+    .status-critical {
+        background: rgba(207, 78, 78, 0.10);
+        color: #cf4e4e;
+    }
+
+    .status-expired {
+        background: rgba(70, 104, 88, 0.12);
+        color: #466858;
+    }
+
+    .toast {
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.88);
+        color: #143326;
+        box-shadow: 0 12px 30px rgba(17, 74, 48, 0.18);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="background-glow glow-one"></div>
+<div class="background-glow glow-two"></div>
+
+<main class="main">
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-label">
+                <svg class="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/>
+                    <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>
+                </svg>
+                SMART GROCERY MANAGEMENT
+            </div>
+
+            <h1>
+                Freshness meets<br>
+                <span>smart savings.</span>
+            </h1>
+
+            <p>
+                Manage your grocery inventory, track expiry dates,
+                reduce food waste and apply intelligent discounts
+                — all from one place.
+            </p>
+
+            <div class="hero-actions">
+                <a href="/inventory/" class="button button-white elastic-btn">
+                    Manage Inventory →
+                </a>
+                <a href="#discounts" class="button button-outline elastic-btn">
+                    View Discounts
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- OVERVIEW -->
+    <div class="section-heading">
+        <div>
+            <h2>Dashboard Overview</h2>
+            <p>Here's what's happening with your store today.</p>
+        </div>
+
+        <div class="date-label glass-elastic">
+            <svg class="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="3.5" y="5" width="17" height="16" rx="2"/>
+                <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2"/>
+            </svg>
+            <span id="currentDate">26 Nov 2026</span>
+        </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <section class="stats-grid">
+        <div class="stat-card glass-elastic" data-elastic-tilt>
+            <div class="stat-top">
+                <div class="stat-icon">
+                    <svg class="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/>
+                        <path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/>
+                    </svg>
+                </div>
+                <span class="stat-trend">Inventory</span>
+            </div>
+            <div class="stat-number">{{ product_count }}</div>
+            <div class="stat-title">Products in stock</div>
+            <div class="stat-bottom">
+                <strong>Active</strong>
+                inventory items
+            </div>
+        </div>
+
+        <div class="stat-card glass-elastic" data-elastic-tilt>
+            <div class="stat-top">
+                <div class="stat-icon">
+                    <svg class="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3.5 2"/>
+                    </svg>
+                </div>
+                <span class="stat-trend">Monitor</span>
+            </div>
+            <div class="stat-number">{{ expiring_count }}</div>
+            <div class="stat-title">Expiring soon</div>
+            <div class="stat-bottom">
+                <strong>Next 7 days</strong>
+            </div>
+        </div>
+
+        <div class="stat-card glass-elastic" data-elastic-tilt>
+            <div class="stat-top">
+                <div class="stat-icon">
+                    <svg class="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M20 13 13 20l-9-9V4h7l9 9Z"/>
+                        <circle cx="8" cy="8" r="1"/>
+                    </svg>
+                </div>
+                <span class="stat-trend">Savings</span>
+            </div>
+            <div class="stat-number">{{ discounts_available }}</div>
+            <div class="stat-title">Discounts available</div>
+            <div class="stat-bottom">
+                <strong>Ready</strong>
+                to apply
+            </div>
+        </div>
+
+        <div class="stat-card glass-elastic" data-elastic-tilt>
+            <div class="stat-top">
+                <div class="stat-icon">
+                    <svg class="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M20 4c-8 0-13 3.5-13 9a5 5 0 0 0 5 5c5.5 0 8-6 8-14Z"/>
+                        <path d="M4 21c2.5-5 6-8 11-11"/>
+                    </svg>
+                </div>
+                <span class="stat-trend">Impact</span>
+            </div>
+            <div class="stat-number">₹{{ stock_value_at_risk }}</div>
+            <div class="stat-title">Stock value at risk</div>
+            <div class="stat-bottom">
+                <strong>Reduce</strong>
+                potential waste
+            </div>
+        </div>
+    </section>
+
+    <!-- DISCOUNTS + FRESHNESS -->
+    <section class="dashboard-grid">
+
+        <!-- DISCOUNT PANEL -->
+        <div class="panel glass-elastic" id="discounts">
+            <div class="panel-header">
+                <div>
+                    <h3>Recommended Discounts</h3>
+                    <p>Products that need attention</p>
+                </div>
+                <a href="{% url 'inventory' %}?status=near" class="view-link">View inventory →</a>
+            </div>
+
+            <div class="discount-list">
+                {% for product in discount_recommendations %}
+                <div class="discount-item">
+                    <div class="product-image" aria-hidden="true">
+                        <svg class="dashboard-icon" viewBox="0 0 24 24" focusable="false">
+                            <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/>
+                            <path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/>
+                        </svg>
+                    </div>
+                    <div class="product-info">
+                        <h4>{{ product.name }}</h4>
+                        <p>{{ product.category.name }} · {{ product.freshness_result.status_label }} · {{ product.freshness_result.effective_days_left }} day(s) left</p>
+                    </div>
+                    <div class="product-price">
+                        <strong>₹{{ product.freshness_result.recommended_price }}</strong>
+                        <del>₹{{ product.price }}</del>
+                        <span class="discount-badge">{{ product.freshness_result.suggested_discount_pct }}% OFF</span>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No active products currently need a discount.</p>
+                {% endfor %}
+            </div>
+
+            {% if discounts_available %}
+            <form method="post" action="{% url 'apply_recommended_discounts' %}">
+                {% csrf_token %}
+                <input type="hidden" name="apply_all" value="1">
+                <button type="submit" class="button apply-btn elastic-btn" id="applyDiscounts">
+                    Apply Recommended Discounts →
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- FRESHNESS PANEL -->
+        <div class="panel glass-elastic">
+            <div class="panel-header">
+                <div>
+                    <h3>Stock Freshness</h3>
+                    <p>Inventory health at a glance</p>
+                </div>
+                <span class="stat-icon">
+                    <svg class="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M20 4c-8 0-13 3.5-13 9a5 5 0 0 0 5 5c5.5 0 8-6 8-14Z"/>
+                        <path d="M4 21c2.5-5 6-8 11-11"/>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="freshness-list">
+                {% for bucket in freshness_buckets %}
+                <div class="freshness-row">
+                    <div class="freshness-label">
+                        <span>{{ bucket.label }}</span>
+                        <span>{{ bucket.count }} items</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill {{ bucket.status }}" style="width:{{ bucket.percentage }}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="freshness-note">
+                <strong>FreshRoute Insight</strong><br>
+                Products nearing expiry are automatically
+                identified for timely discounting to help
+                reduce food waste and improve stock turnover.
+            </div>
+        </div>
+
+    </section>
+
+    <!-- INVENTORY TABLE -->
+    <section class="panel glass-elastic table-panel">
+        <div class="panel-header">
+            <div>
+                <h3>Inventory at a Glance</h3>
+                <p>Quickly monitor your grocery stock</p>
+            </div>
+
+            <div class="table-tools">
+                <div class="search-box">
+                    <svg class="dashboard-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <circle cx="10.8" cy="10.8" r="6.8"/>
+                        <path d="m16 16 4.5 4.5"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search products...">
+                </div>
+
+                <select class="filter-select" id="statusFilter">
+                    <option value="all">All Status</option>
+                    <option value="fresh">Fresh</option>
+                    <option value="near">Near Expiry</option>
+                    <option value="critical">Critical</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="inventoryTable">
+                    {% for product in recent_products %}
+                    <tr data-status="{{ product.freshness_result.status }}">
+                        <td>
+                            <div class="table-product">
+                                <span class="table-emoji" aria-hidden="true">
+                                    <svg class="dashboard-icon" viewBox="0 0 24 24" focusable="false">
+                                        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/>
+                                        <path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/>
+                                    </svg>
+                                </span>
+                                {{ product.name }}
+                            </div>
+                        </td>
+                        <td>{{ product.category.name }}</td>
+                        <td>{{ product.quantity }} units</td>
+                        <td>{{ product.expiry_date|date:"d M Y" }}</td>
+                        <td><span class="status status-{{ product.freshness_result.status }}">{{ product.freshness_result.status_label }}</span></td>
+                        <td><a class="table-action" href="{% url 'product_update' product.pk %}">Edit</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6">No inventory items have been added yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <span><span class="footer-brand">FreshRoute</span> · Smart Grocery &amp; Expiry Management</span>
+        <span>Built with Django</span>
+    </footer>
+
+</main>
+
+<div class="toast" id="toastBox"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // 1. Elastic tilt + glossy sheen on stat cards
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.querySelectorAll("[data-elastic-tilt]").forEach((card) => {
+            let rafId = null;
+
+            card.addEventListener("pointermove", (e) => {
+                if (e.pointerType !== "mouse") return;
+                const rect = card.getBoundingClientRect();
+                const relX = (e.clientX - rect.left) / rect.width;
+                const relY = (e.clientY - rect.top) / rect.height;
+                const normX = relX - 0.5;
+                const normY = relY - 0.5;
+
+                if (rafId) cancelAnimationFrame(rafId);
+                rafId = requestAnimationFrame(() => {
+                    card.style.setProperty("--mx", `${(relX * 100).toFixed(1)}%`);
+                    card.style.setProperty("--my", `${(relY * 100).toFixed(1)}%`);
+                    card.style.transition = "transform 110ms ease-out";
+                    card.style.transform = `
+                        perspective(950px)
+                        translateY(-4px)
+                        rotateX(${(-normY * 5.5).toFixed(2)}deg)
+                        rotateY(${(normX * 5.5).toFixed(2)}deg)
+                        scale(1.015)
+                    `;
+                });
+            });
+
+            card.addEventListener("pointerleave", () => {
+                if (rafId) cancelAnimationFrame(rafId);
+                card.style.transition = "transform 540ms cubic-bezier(0.22, 1.42, 0.36, 1)";
+                card.style.transform = "";
+                card.style.removeProperty("--mx");
+                card.style.removeProperty("--my");
+            });
+        });
+    }
+
+    // 2. Toast helper
+    const toastBox = document.getElementById("toastBox");
+    function showToast(message) {
+        if (!toastBox) return;
+        toastBox.textContent = message;
+        toastBox.classList.add("show");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => toastBox.classList.remove("show"), 2800);
+    }
+
+    const applyBtn = document.getElementById("applyDiscounts");
+    if (applyBtn) {
+        applyBtn.addEventListener("click", () => {
+            showToast("Applying the recommended discounts.");
+        });
+    }
+
+    // 3. Search & status filter
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const rows = document.querySelectorAll("#inventoryTable tr");
+
+    function filterTable() {
+        const q = (searchInput?.value || "").trim().toLowerCase();
+        const status = statusFilter?.value || "all";
+
+        rows.forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            const rowStatus = row.getAttribute("data-status");
+            const matchesText = text.includes(q);
+            const matchesStatus = status === "all" || rowStatus === status;
+            row.style.display = matchesText && matchesStatus ? "" : "none";
+        });
+    }
+
+    searchInput?.addEventListener("input", filterTable);
+    statusFilter?.addEventListener("change", filterTable);
+});
+</script>
+{% endblock %}
