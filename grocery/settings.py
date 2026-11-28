@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +22,34 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
+render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+is_render = bool(render_hostname or os.environ.get('RENDER_SERVICE_ID'))
+debug_default = 'False' if is_render else 'True'
+DEBUG = os.environ.get('DEBUG', debug_default).strip().lower() in {
+    'true',
+    '1',
+    'yes',
+}
+
+SECRET_KEY = os.environ.get('SECRET_KEY')
+if not SECRET_KEY:
+    if is_render or not DEBUG:
+        raise ImproperlyConfigured(
+            'Set the SECRET_KEY environment variable before deploying or disabling DEBUG.'
+        )
+    SECRET_KEY = 'local-development-secret-key-not-for-production-please-override'
+
+configured_hosts = os.environ.get('ALLOWED_HOSTS', '')
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in configured_hosts.split(',') + [render_hostname]
+    if host.strip()
+] or ['localhost', '127.0.0.1']
+
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-u*@*q7m3!56$af5%)c@e9=#l)y5&rjjr%w-b=z*^ig=kj+-35h'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -48,6 +72,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
 ROOT_URLCONF = 'grocery.urls'
@@ -118,6 +143,7 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
