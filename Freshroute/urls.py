@@ -1,10 +1,12 @@
 from django.urls import path
 
 from . import views
+from ai_engine.views import chatbot
 
 
 urlpatterns = [
     path("", views.Dashboard, name="Dashboard"),
+    path("chatbot/", chatbot, name="chatbot"),
     path("inventory/", views.inventory, name="inventory"),
     path("inventory/add/", views.product_create, name="product_create"),
     path("inventory/export.csv", views.inventory_export, name="inventory_export"),
