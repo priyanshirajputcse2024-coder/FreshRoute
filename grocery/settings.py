@@ -43,12 +43,27 @@ if not SECRET_KEY:
         )
     SECRET_KEY = 'local-development-secret-key-not-for-production-please-override'
 
+default_hosts = [
+    "freshroute-jnli.onrender.com",
+    "priyanshirajput.site",
+    "www.priyanshirajput.site",
+]
+if DEBUG:
+    default_hosts.extend(["localhost", "127.0.0.1"])
+
 configured_hosts = os.environ.get('ALLOWED_HOSTS', '')
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in configured_hosts.split(',') + [render_hostname]
-    if host.strip()
-] or ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = list(
+    dict.fromkeys(
+        host.strip()
+        for host in configured_hosts.split(',') + [render_hostname] + default_hosts
+        if host.strip()
+    )
+)
+CSRF_TRUSTED_ORIGINS = [
+    "https://priyanshirajput.site",
+    "https://www.priyanshirajput.site",
+    "https://freshroute-jnli.onrender.com",
+]
 
 # SECURITY WARNING: keep the secret key used in production secret!
 
