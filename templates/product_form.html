@@ -4,151 +4,136 @@
 
 {% block extra_css %}
 <style>
-    .product-form-wrap {
-        width: min(760px, calc(100% - 32px));
-        margin: 32px auto 64px;
+    .fr-form-container {
+        max-width: 780px;
+        margin: 0 auto;
     }
 
-    .product-form-heading {
-        margin-bottom: 20px;
-    }
-
-    .product-form-heading p {
-        margin-top: 6px;
-        color: #466858;
-    }
-
-    .product-form-card {
+    .fr-form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 18px;
-        padding: 28px;
-        border: 1px solid rgba(255, 255, 255, 0.84);
-        border-radius: 22px;
-        background: rgba(255, 255, 255, 0.6);
-        box-shadow: 0 14px 32px rgba(17, 74, 48, 0.12);
-        backdrop-filter: blur(18px);
     }
 
-    .product-form-field {
+    .fr-form-field {
         min-width: 0;
     }
 
-    .product-form-field label {
+    .fr-form-field label {
         display: block;
-        margin-bottom: 7px;
-        color: #466858;
-        font-size: 0.86rem;
-        font-weight: 700;
+        margin-bottom: 6px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--fr-text);
     }
 
-    .product-form-field input:not([type="checkbox"]),
-    .product-form-field select {
-        width: 100%;
-        min-height: 44px;
-        padding: 8px 12px;
-        border: 1px solid rgba(22, 132, 95, 0.18);
-        border-radius: 11px;
-        background: rgba(255, 255, 255, 0.88);
-        color: #143326;
-        font: inherit;
-    }
-
-    .product-form-field .helptext {
+    .fr-form-field .helptext {
         display: block;
         margin-top: 5px;
-        color: #627d6e;
         font-size: 0.78rem;
+        color: var(--fr-text-subtle);
     }
 
-    .product-form-field ul.errorlist {
-        margin: 5px 0 0;
+    .fr-form-field ul.errorlist,
+    ul.errorlist.nonfield {
+        margin: 6px 0 0;
         padding: 0;
-        color: #a83232;
-        font-size: 0.8rem;
         list-style: none;
+        font-size: 0.8rem;
+        color: #B42318;
     }
 
-    .product-form-field:has(input[type="checkbox"]) {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .product-form-field:has(input[type="checkbox"]) label {
-        margin: 0;
-        order: 2;
-    }
-
-    .product-form-field:has(input[type="checkbox"]) input {
-        order: 1;
-    }
-
-    .product-form-actions {
+    .fr-form-field:has(input[type="checkbox"]) {
         grid-column: 1 / -1;
         display: flex;
-        justify-content: flex-end;
+        align-items: center;
         gap: 10px;
-        margin-top: 8px;
+        padding: 12px 14px;
+        border: 1px solid var(--fr-border);
+        border-radius: var(--fr-radius-sm);
+        background-color: var(--fr-surface-subtle);
     }
 
-    .product-form-actions a,
-    .product-form-actions button {
-        min-height: 42px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 18px;
-        border: 1px solid rgba(22, 132, 95, 0.22);
-        border-radius: 12px;
-        color: #12432f;
-        background: #d9f2e3;
-        font: inherit;
-        font-weight: 700;
-        text-decoration: none;
+    .fr-form-field:has(input[type="checkbox"]) label {
+        margin: 0;
+        order: 2;
         cursor: pointer;
     }
 
-    .product-form-actions a {
-        background: rgba(255, 255, 255, 0.78);
+    .fr-form-field:has(input[type="checkbox"]) input {
+        order: 1;
     }
 
-    @media (max-width: 600px) {
-        .product-form-card {
-            grid-template-columns: 1fr;
-            padding: 20px;
-        }
+    .fr-form-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding-top: 16px;
+        margin-top: 6px;
+        border-top: 1px solid var(--fr-border);
+    }
 
-        .product-form-actions {
-            grid-column: 1;
+    @media (max-width: 639.98px) {
+        .fr-form-grid {
+            grid-template-columns: 1fr;
         }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<section class="product-form-wrap">
-    <header class="product-form-heading">
-        <h1>{{ page_title }}</h1>
-        <p>Manage stock, price, storage conditions, and expiry details.</p>
+<div class="fr-form-container">
+    <header class="fr-page-header">
+        <div>
+            <div class="fr-breadcrumb">
+                <span>Workspace</span>
+                <span aria-hidden="true">/</span>
+                <a href="{% url 'inventory' %}" class="text-decoration-none text-muted">Inventory</a>
+                <span aria-hidden="true">/</span>
+                <span class="current">{{ page_title }}</span>
+            </div>
+            <h1 class="fr-page-title">{{ page_title }}</h1>
+            <p class="fr-page-subtitle">Configure SKU pricing, stock count, storage conditions, and expiry tracking.</p>
+        </div>
     </header>
 
-    <form method="post" class="product-form-card">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        {% for field in form %}
-        <div class="product-form-field">
-            {{ field.label_tag }}
-            {{ field }}
-            {{ field.errors }}
-            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+    <section class="fr-panel">
+        <div class="fr-panel-header">
+            <div>
+                <h2 class="fr-panel-title">Product details</h2>
+                <p class="fr-panel-sub">All active products are automatically evaluated by Freshness AI</p>
+            </div>
         </div>
-        {% endfor %}
 
-        <div class="product-form-actions">
-            <a href="{% url 'inventory' %}">Cancel</a>
-            <button type="submit">{{ submit_label }}</button>
+        <div class="fr-panel-body">
+            <form method="post" class="fr-form-grid">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div style="grid-column: 1 / -1;">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                <div class="fr-form-field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                </div>
+                {% endfor %}
+
+                <div class="fr-form-actions">
+                    <a href="{% url 'inventory' %}" class="fr-btn fr-btn-secondary">Cancel</a>
+                    <button type="submit" class="fr-btn fr-btn-primary">
+                        <i data-lucide="check" aria-hidden="true"></i>
+                        <span>{{ submit_label }}</span>
+                    </button>
+                </div>
+            </form>
         </div>
-    </form>
-</section>
+    </section>
+</div>
 {% endblock %}
