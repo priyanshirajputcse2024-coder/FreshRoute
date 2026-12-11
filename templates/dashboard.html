@@ -5,42 +5,39 @@
 
 {% block extra_css %}
 <style>
+    /* Editorial Split Hero — directly on off-white canvas (no white card wrapper) */
     .fr-hero {
         display: grid;
-        grid-template-columns: 1.08fr 0.92fr;
-        gap: 36px;
+        grid-template-columns: 1fr 1.05fr;
+        gap: var(--sp-6);
         align-items: center;
-        padding: 36px;
-        margin-bottom: 24px;
-        background-color: var(--fr-surface);
-        border: 1px solid var(--fr-border);
-        border-radius: var(--fr-radius-lg);
-        box-shadow: var(--fr-shadow-xs);
+        padding: var(--sp-3) 0 var(--sp-5);
+        margin-bottom: var(--sp-4);
+        border-bottom: 1px solid var(--fr-border);
     }
 
     .fr-hero-kicker {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        padding: 5px 11px;
-        border-radius: 999px;
-        background-color: var(--fr-primary-light);
-        color: var(--fr-primary);
+        gap: var(--sp-1);
+        margin-bottom: var(--sp-2);
         font-size: 0.78rem;
         font-weight: 600;
-        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--fr-primary);
     }
 
     .fr-hero-kicker svg {
-        width: 14px;
-        height: 14px;
+        width: 15px;
+        height: 15px;
     }
 
     .fr-hero h1 {
-        margin: 0 0 14px;
-        font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+        margin: 0 0 var(--sp-2);
+        font-size: clamp(2.125rem, 3.8vw, 3rem);
         font-weight: 700;
-        line-height: 1.12;
+        line-height: 1.08;
         letter-spacing: -0.03em;
         color: var(--fr-text);
     }
@@ -50,90 +47,111 @@
     }
 
     .fr-hero-lead {
-        margin: 0 0 24px;
-        max-width: 52ch;
+        margin: 0 0 var(--sp-3);
+        max-width: 46ch;
         color: var(--fr-text-muted);
-        font-size: 0.975rem;
+        font-size: 1rem;
         line-height: 1.65;
     }
 
     .fr-hero-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: var(--sp-2);
+        margin-bottom: var(--sp-3);
     }
 
-    .fr-hero-meta {
+    .fr-hero-footnote {
         display: flex;
         align-items: center;
+        gap: var(--sp-3);
         flex-wrap: wrap;
-        gap: 18px;
-        margin-top: 22px;
-        padding-top: 18px;
-        border-top: 1px solid var(--fr-border);
         font-size: 0.8125rem;
-        color: var(--fr-text-muted);
+        color: var(--fr-text-subtle);
     }
 
-    .fr-hero-meta span {
+    .fr-hero-footnote span {
         display: inline-flex;
         align-items: center;
         gap: 6px;
     }
 
-    .fr-hero-meta svg {
-        width: 14px;
-        height: 14px;
+    .fr-hero-footnote svg {
+        width: 15px;
+        height: 15px;
         color: var(--fr-primary);
     }
 
-    /* Editorial Produce Photography Grid */
-    .fr-photo-collage {
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        grid-template-rows: 148px 148px;
-        gap: 12px;
+    /* Layered Overlapping Photography Composition */
+    .fr-photo-stage {
+        position: relative;
+        min-height: 368px;
     }
 
-    .fr-photo-frame {
+    .fr-photo-layer {
         margin: 0;
-        border-radius: 10px;
         overflow: hidden;
+        border-radius: 4px;
         background-color: var(--fr-primary-light);
         border: 1px solid var(--fr-border);
     }
 
-    .fr-photo-frame--tall {
-        grid-row: 1 / -1;
-    }
-
-    .fr-photo-frame img {
+    .fr-photo-layer img {
         display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 280ms ease;
+        transition: transform 320ms var(--fr-ease);
     }
 
-    .fr-photo-frame:hover img {
-        transform: scale(1.025);
+    .fr-photo-layer:hover img {
+        transform: scale(1.03);
+    }
+
+    .fr-photo-back {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 52%;
+        height: 200px;
+        z-index: 1;
+    }
+
+    .fr-photo-main {
+        position: relative;
+        margin-top: var(--sp-3);
+        width: 60%;
+        height: 320px;
+        z-index: 2;
+        box-shadow: var(--fr-shadow-sm);
+    }
+
+    .fr-photo-front {
+        position: absolute;
+        right: 6%;
+        bottom: 0;
+        width: 44%;
+        height: 224px;
+        z-index: 3;
+        border: 3px solid var(--fr-bg);
+        box-shadow: var(--fr-shadow-md);
     }
 
     /* Markdown Recommendations */
     .fr-discount-list {
         display: grid;
-        gap: 10px;
+        gap: var(--sp-1);
     }
 
     .fr-discount-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 14px;
-        padding: 13px 15px;
+        gap: var(--sp-2);
+        padding: var(--sp-2);
         border: 1px solid var(--fr-border);
         border-radius: var(--fr-radius-md);
-        background-color: var(--fr-surface-subtle);
+        background-color: var(--fr-bg);
         transition: border-color var(--fr-transition), background-color var(--fr-transition);
     }
 
@@ -145,14 +163,14 @@
     .fr-discount-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: var(--sp-2);
         min-width: 0;
     }
 
     .fr-item-icon {
         width: 40px;
         height: 40px;
-        border-radius: 9px;
+        border-radius: var(--fr-radius-sm);
         background-color: var(--fr-primary-light);
         color: var(--fr-primary);
         display: inline-flex;
@@ -203,8 +221,8 @@
 
     .fr-discount-tag {
         display: inline-block;
-        padding: 2px 7px;
-        border-radius: 5px;
+        padding: 2px 8px;
+        border-radius: 4px;
         background-color: var(--fr-primary-light);
         color: var(--fr-primary);
         font-size: 0.72rem;
@@ -214,14 +232,14 @@
     /* Freshness Chart & Buckets */
     .fr-chart-box {
         position: relative;
-        height: 210px;
-        margin-bottom: 18px;
+        height: 208px;
+        margin-bottom: var(--sp-2);
     }
 
     .fr-bucket-list {
         display: grid;
-        gap: 9px;
-        padding-top: 14px;
+        gap: var(--sp-1);
+        padding-top: var(--sp-2);
         border-top: 1px solid var(--fr-border);
     }
 
@@ -235,7 +253,7 @@
     .fr-bucket-name {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--sp-1);
         font-weight: 500;
         color: var(--fr-text);
     }
@@ -250,11 +268,11 @@
     .fr-bucket-dot.good { background-color: #2B5B84; }
     .fr-bucket-dot.near { background-color: #C97914; }
     .fr-bucket-dot.critical { background-color: #B42318; }
-    .fr-bucket-dot.expired { background-color: #74837A; }
+    .fr-bucket-dot.expired { background-color: #718077; }
 
     .fr-insight-note {
-        margin-top: 16px;
-        padding: 13px 14px;
+        margin-top: var(--sp-2);
+        padding: var(--sp-2);
         border-radius: var(--fr-radius-md);
         background-color: var(--fr-primary-light);
         border: 1px solid var(--fr-primary-border);
@@ -270,23 +288,24 @@
     .fr-table-controls {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: var(--sp-1);
         flex-wrap: wrap;
     }
 
     .fr-table-controls .fr-search-field {
-        width: 220px;
+        width: 224px;
     }
 
     .fr-table-controls .fr-select {
-        width: 155px;
+        width: 152px;
     }
 
     .fr-empty-box {
-        padding: 28px 16px;
+        padding: var(--sp-4) var(--sp-2);
         text-align: center;
         border: 1px dashed var(--fr-border-strong);
         border-radius: var(--fr-radius-md);
+        background-color: var(--fr-bg);
         color: var(--fr-text-muted);
         font-size: 0.875rem;
     }
@@ -294,34 +313,45 @@
     @media (max-width: 991.98px) {
         .fr-hero {
             grid-template-columns: 1fr;
-            padding: 26px;
-            gap: 24px;
+            gap: var(--sp-4);
+            padding: var(--sp-2) 0 var(--sp-4);
         }
 
-        .fr-photo-collage {
-            grid-template-rows: 130px 130px;
+        .fr-photo-stage {
+            min-height: 320px;
+            max-width: 560px;
         }
     }
 
     @media (max-width: 575.98px) {
-        .fr-hero {
-            padding: 20px;
-        }
-
-        .fr-photo-collage {
+        .fr-photo-stage {
+            min-height: auto;
+            display: grid;
             grid-template-columns: 1fr 1fr;
-            grid-template-rows: 150px 110px;
+            gap: var(--sp-1);
         }
 
-        .fr-photo-frame--tall {
-            grid-column: 1 / -1;
-            grid-row: 1;
-        }
-
-        .fr-table-controls {
+        .fr-photo-main,
+        .fr-photo-back,
+        .fr-photo-front {
+            position: static;
             width: 100%;
+            margin: 0;
+            border-width: 1px;
+            box-shadow: var(--fr-shadow-xs);
         }
 
+        .fr-photo-main {
+            grid-column: 1 / -1;
+            height: 200px;
+        }
+
+        .fr-photo-back,
+        .fr-photo-front {
+            height: 136px;
+        }
+
+        .fr-table-controls,
         .fr-table-controls .fr-search-field,
         .fr-table-controls .fr-select {
             width: 100%;
@@ -345,54 +375,45 @@
         </h1>
 
         <p class="fr-hero-lead">
-            Monitor perishable shelf life across cold storage and dry aisles, prevent shrink before expiry, and apply data-backed markdowns in one click.
+            Track perishable shelf life across refrigerated and dry aisles, catch expiry risk early, and apply clear markdowns before stock turns to waste.
         </p>
 
         <div class="fr-hero-actions">
-            <a href="{% url 'inventory' %}" class="fr-btn fr-btn-primary fr-btn-lg">
-                <span>Manage inventory</span>
+            <a href="{% url 'inventory' %}" class="fr-btn fr-btn-primary fr-btn-lg fr-btn-pill">
+                <span>Manage Inventory</span>
                 <i data-lucide="arrow-right" aria-hidden="true"></i>
             </a>
-            <a href="#discounts" class="fr-btn fr-btn-secondary fr-btn-lg">
-                <i data-lucide="tag" aria-hidden="true"></i>
-                <span>View markdowns</span>
+            <a href="#discounts" class="fr-btn fr-btn-outline-dark fr-btn-lg fr-btn-pill">
+                <span>View Markdowns</span>
             </a>
-            <button type="button"
-                    class="fr-btn fr-btn-soft fr-btn-lg"
-                    data-chat-open
-                    aria-controls="freshChatPanel"
-                    aria-expanded="false">
-                <i data-lucide="message-square" aria-hidden="true"></i>
-                <span>Ask FreshRoute</span>
-            </button>
         </div>
 
-        <div class="fr-hero-meta">
+        <div class="fr-hero-footnote">
             <span>
                 <i data-lucide="thermometer" aria-hidden="true"></i>
-                Temperature-adjusted decay model
+                Temperature-adjusted shelf life
             </span>
             <span>
                 <i data-lucide="rotate-ccw" aria-hidden="true"></i>
-                Reversible markdown ledger
+                Reversible discount ledger
             </span>
         </div>
     </div>
 
-    <div class="fr-photo-collage" aria-label="Fresh produce store photography">
-        <figure class="fr-photo-frame fr-photo-frame--tall">
-            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80"
-                 alt="Fresh organic produce aisle stocked with vegetables and fruits"
-                 loading="eager">
-        </figure>
-        <figure class="fr-photo-frame">
-            <img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=700&q=80"
-                 alt="Ripe vine tomatoes ready for retail shelf display"
+    <div class="fr-photo-stage" aria-label="Fresh produce store photography">
+        <figure class="fr-photo-layer fr-photo-back">
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=85"
+                 alt="Fresh organic produce shelves inside a grocery store"
                  loading="lazy">
         </figure>
-        <figure class="fr-photo-frame">
-            <img src="https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=700&q=80"
-                 alt="Fresh green leafy spinach harvested for grocery inventory"
+        <figure class="fr-photo-layer fr-photo-main">
+            <img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=900&q=85"
+                 alt="Ripe vine tomatoes and fresh leafy greens"
+                 loading="eager">
+        </figure>
+        <figure class="fr-photo-layer fr-photo-front">
+            <img src="https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=800&q=85"
+                 alt="Fresh green leafy spinach harvested for retail display"
                  loading="lazy">
         </figure>
     </div>
@@ -445,8 +466,8 @@
     </div>
 </section>
 
-<!-- Main Operational Row: Markdown Queue + Freshness Distribution Chart -->
-<section class="row g-4 mb-4">
+<!-- Operational Row: Markdown Queue + Freshness Distribution Chart -->
+<section class="row g-3 mb-4">
     <div class="col-lg-7">
         <div class="fr-panel h-100" id="discounts">
             <div class="fr-panel-header">
@@ -530,7 +551,7 @@
                 </div>
 
                 <div class="fr-insight-note">
-                    <strong>FreshRoute Insight:</strong> Items entering <em>Near Expiry</em> or <em>Critical</em> tiers are automatically surfaced for early markdowns to protect store margin and cut food waste.
+                    <strong>FreshRoute Insight:</strong> Items entering <em>Near Expiry</em> or <em>Critical</em> tiers are surfaced for early markdowns to protect store margin.
                 </div>
             </div>
         </div>
@@ -581,7 +602,7 @@
                 <tr data-status="{{ product.freshness_result.status }}">
                     <td>
                         <div class="d-flex align-items-center gap-2">
-                            <span class="fr-kpi-icon" style="width:32px;height:32px;" aria-hidden="true">
+                            <span class="fr-kpi-icon" aria-hidden="true">
                                 <i data-lucide="package"></i>
                             </span>
                             <span class="fw-semibold">{{ product.name }}</span>
@@ -620,7 +641,6 @@
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-    // 1. Freshness distribution Chart.js bar chart
     const chartCanvas = document.getElementById("freshnessChart");
     if (chartCanvas && window.Chart) {
         const bucketEls = Array.from(document.querySelectorAll("[data-bucket-label]"));
@@ -631,7 +651,7 @@ document.addEventListener("DOMContentLoaded", () => {
             good: "#2B5B84",
             near: "#C97914",
             critical: "#B42318",
-            expired: "#74837A"
+            expired: "#718077"
         };
         const colors = bucketEls.map((el) => colorMap[el.dataset.bucketStatus] || "#176B45");
 
@@ -643,8 +663,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     label: "Products",
                     data: counts,
                     backgroundColor: colors,
-                    borderRadius: 6,
-                    barPercentage: 0.62,
+                    borderRadius: 4,
+                    barPercentage: 0.58,
                     categoryPercentage: 0.78
                 }]
             },
@@ -667,8 +687,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 scales: {
                     x: {
                         beginAtZero: true,
-                        ticks: { precision: 0, color: "#55645B", font: { size: 11 } },
-                        grid: { color: "#EEF1EE" },
+                        ticks: { precision: 0, color: "#526158", font: { size: 11 } },
+                        grid: { color: "#E6EAE3" },
                         border: { display: false }
                     },
                     y: {
@@ -681,7 +701,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 2. Toast feedback on markdown apply
     const toastBox = document.getElementById("toastBox");
     const applyBtn = document.getElementById("applyDiscounts");
     if (applyBtn && toastBox) {
@@ -692,7 +711,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 3. Client-side search & status filtering for Watchlist
     const searchInput = document.getElementById("searchInput");
     const statusFilter = document.getElementById("statusFilter");
     const rows = document.querySelectorAll("#inventoryTable tr[data-status]");

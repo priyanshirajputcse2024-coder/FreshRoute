@@ -9,17 +9,17 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--sp-2);
         flex-wrap: wrap;
-        padding: 16px 22px;
+        padding: var(--sp-2) var(--sp-3);
         border-bottom: 1px solid var(--fr-border);
-        background-color: var(--fr-surface-subtle);
+        background-color: var(--fr-surface-alt);
     }
 
     .fr-inv-filters {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: var(--sp-1);
         flex-wrap: wrap;
         flex: 1;
     }
@@ -29,7 +29,7 @@
     }
 
     .fr-inv-filters .fr-select {
-        width: 170px;
+        width: 168px;
     }
 
     .fr-result-count {
@@ -40,11 +40,11 @@
     }
 
     .fr-stock-meter {
-        width: 84px;
-        height: 5px;
-        margin-top: 6px;
+        width: 88px;
+        height: 6px;
+        margin-top: var(--sp-1);
         border-radius: 999px;
-        background-color: #E7ECE8;
+        background-color: #E3E7E0;
         overflow: hidden;
     }
 
@@ -67,7 +67,7 @@
 
     .fr-discount-pill {
         display: inline-block;
-        margin-left: 6px;
+        margin-left: var(--sp-1);
         padding: 2px 6px;
         border-radius: 4px;
         background-color: var(--fr-primary-light);
@@ -79,7 +79,7 @@
     .fr-row-actions {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: var(--sp-1);
     }
 
     .fr-icon-action {
@@ -99,50 +99,50 @@
     }
 
     .fr-icon-action svg {
-        width: 14px;
-        height: 14px;
+        width: 15px;
+        height: 15px;
     }
 
     .fr-icon-action:hover {
-        background-color: var(--fr-bg);
+        background-color: var(--fr-surface-alt);
         color: var(--fr-text);
-        border-color: #B4BFB8;
+        border-color: #B0BBB3;
     }
 
     .fr-icon-action.danger:hover {
-        background-color: #FEF3F2;
+        background-color: #FDF2F1;
         color: #B42318;
-        border-color: #F0C7C3;
+        border-color: #EBC4BF;
     }
 
     .fr-chart-card-body {
-        height: 190px;
+        height: 192px;
         position: relative;
     }
 
     .fr-empty-client {
         display: none;
-        padding: 40px 20px;
+        padding: var(--sp-5) var(--sp-2);
         text-align: center;
         color: var(--fr-text-muted);
     }
 
     .fr-empty-client svg {
-        width: 28px;
-        height: 28px;
+        width: 24px;
+        height: 24px;
         color: var(--fr-primary);
-        margin-bottom: 10px;
+        margin-bottom: var(--sp-1);
     }
 
     .fr-table-footer {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--sp-2);
         flex-wrap: wrap;
-        padding: 14px 22px;
+        padding: var(--sp-2) var(--sp-3);
         border-top: 1px solid var(--fr-border);
-        background-color: var(--fr-surface-subtle);
+        background-color: var(--fr-surface-alt);
         font-size: 0.8125rem;
         color: var(--fr-text-muted);
     }
@@ -178,7 +178,7 @@
         <form method="post" action="{% url 'apply_recommended_discounts' %}" id="bulkDiscountForm" class="d-inline-flex">
             {% csrf_token %}
             <input type="hidden" name="return_to" value="inventory">
-            <button type="submit" class="fr-btn fr-btn-soft">
+            <button type="submit" class="fr-btn fr-btn-secondary">
                 <i data-lucide="tag" aria-hidden="true"></i>
                 <span>Apply selected discounts</span>
             </button>
@@ -231,7 +231,7 @@
 </section>
 
 <!-- Inventory Analytics Charts -->
-<section class="row g-4 mb-4" aria-label="Inventory visualizations">
+<section class="row g-3 mb-4" aria-label="Inventory visualizations">
     <div class="col-lg-5">
         <div class="fr-panel h-100">
             <div class="fr-panel-header">
@@ -493,8 +493,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         labels: ["Fresh", "Good", "Near Expiry", "Critical", "Expired"],
                         datasets: [{
                             data: dataArr,
-                            backgroundColor: ["#176B45", "#2B5B84", "#C97914", "#B42318", "#74837A"],
-                            borderColor: "#FFFFFF",
+                            backgroundColor: ["#176B45", "#2B5B84", "#C97914", "#B42318", "#718077"],
+                            borderColor: "#FCFDFB",
                             borderWidth: 2
                         }]
                     },
@@ -551,8 +551,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                ticks: { precision: 0, color: "#55645B", font: { size: 11 } },
-                                grid: { color: "#EEF1EE" },
+                                ticks: { precision: 0, color: "#526158", font: { size: 11 } },
+                                grid: { color: "#E6EAE3" },
                                 border: { display: false }
                             },
                             x: {

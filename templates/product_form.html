@@ -5,14 +5,14 @@
 {% block extra_css %}
 <style>
     .fr-form-container {
-        max-width: 780px;
+        max-width: 784px;
         margin: 0 auto;
     }
 
     .fr-form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        gap: var(--sp-2);
     }
 
     .fr-form-field {
@@ -21,7 +21,7 @@
 
     .fr-form-field label {
         display: block;
-        margin-bottom: 6px;
+        margin-bottom: var(--sp-1);
         font-size: 0.8125rem;
         font-weight: 600;
         color: var(--fr-text);
@@ -29,14 +29,14 @@
 
     .fr-form-field .helptext {
         display: block;
-        margin-top: 5px;
+        margin-top: 4px;
         font-size: 0.78rem;
         color: var(--fr-text-subtle);
     }
 
     .fr-form-field ul.errorlist,
     ul.errorlist.nonfield {
-        margin: 6px 0 0;
+        margin: var(--sp-1) 0 0;
         padding: 0;
         list-style: none;
         font-size: 0.8rem;
@@ -47,11 +47,11 @@
         grid-column: 1 / -1;
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 12px 14px;
+        gap: var(--sp-1);
+        padding: var(--sp-2);
         border: 1px solid var(--fr-border);
         border-radius: var(--fr-radius-sm);
-        background-color: var(--fr-surface-subtle);
+        background-color: var(--fr-bg);
     }
 
     .fr-form-field:has(input[type="checkbox"]) label {
@@ -69,9 +69,9 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 10px;
-        padding-top: 16px;
-        margin-top: 6px;
+        gap: var(--sp-1);
+        padding-top: var(--sp-2);
+        margin-top: var(--sp-1);
         border-top: 1px solid var(--fr-border);
     }
 

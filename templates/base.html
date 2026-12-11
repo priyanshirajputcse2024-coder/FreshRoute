@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}FreshRoute — Grocery Inventory &amp; Freshness Intelligence{% endblock %}</title>
+    <title>{% block title %}FreshRoute — Grocery Inventory &amp; Shelf-Life Operations{% endblock %}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,8 +15,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
 
     <!-- FreshRoute Stylesheets -->
-    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=5">
-    <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'css/chatbot.css' %}?v=3">
 
     {% block extra_css %}{% endblock %}
 </head>
@@ -28,7 +28,7 @@
         <nav class="fr-container fr-navbar" aria-label="Primary navigation">
             <a href="{% url 'Dashboard' %}" class="fr-brand">
                 <span class="fr-brand-mark" aria-hidden="true">
-                    <i data-lucide="leaf"></i>
+                    <i data-lucide="sprout"></i>
                 </span>
                 <span>FreshRoute</span>
             </a>
@@ -64,8 +64,8 @@
                         <a href="{% url 'self_estimator' %}"
                            class="fr-nav-link{% if request.resolver_match.url_name == 'self_estimator' %} active{% endif %}"
                            {% if request.resolver_match.url_name == 'self_estimator' %}aria-current="page"{% endif %}>
-                            <i data-lucide="sparkles" aria-hidden="true"></i>
-                            <span>Freshness AI</span>
+                            <i data-lucide="gauge" aria-hidden="true"></i>
+                            <span>Freshness Estimator</span>
                         </a>
                     </li>
                     <li>
@@ -118,17 +118,17 @@
         </div>
     </main>
 
-    <!-- Editorial Pre-Footer CTA Band -->
+    <!-- Pre-Footer Action Band -->
     <section class="fr-footer-band" aria-label="Workspace actions">
         <div class="fr-container fr-footer-band-inner">
             <div>
                 <h2>Keep perishables moving before they expire.</h2>
-                <p>Run shelf-life diagnostics, export inventory snapshots, or query your live stock with FreshRoute Assistant.</p>
+                <p>Run shelf-life diagnostics, export inventory snapshots, or query live stock with FreshRoute Assistant.</p>
             </div>
             <div class="fr-footer-band-actions">
                 <a href="{% url 'self_estimator' %}" class="fr-btn fr-btn-on-dark">
-                    <i data-lucide="sparkles" aria-hidden="true"></i>
-                    <span>Run Freshness AI</span>
+                    <i data-lucide="gauge" aria-hidden="true"></i>
+                    <span>Open Freshness Estimator</span>
                 </a>
                 <button type="button"
                         class="fr-btn fr-btn-on-dark-outline"
@@ -136,25 +136,25 @@
                         aria-controls="freshChatPanel"
                         aria-expanded="false">
                     <i data-lucide="message-square" aria-hidden="true"></i>
-                    <span>Ask FreshRoute</span>
+                    <span>Ask Assistant</span>
                 </button>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
+    <!-- Editorial Footer -->
     <footer class="fr-footer">
         <div class="fr-container">
             <div class="fr-footer-grid">
                 <div>
                     <a href="{% url 'Dashboard' %}" class="fr-brand">
                         <span class="fr-brand-mark" aria-hidden="true">
-                            <i data-lucide="leaf"></i>
+                            <i data-lucide="sprout"></i>
                         </span>
                         <span>FreshRoute</span>
                     </a>
                     <p class="fr-footer-desc">
-                        Retail grocery operations platform for real-time expiry monitoring, temperature-adjusted shelf-life modeling, and smart markdown execution.
+                        Retail grocery operations platform for expiry monitoring, temperature-adjusted shelf-life modeling, and markdown execution.
                     </p>
                 </div>
 
@@ -179,8 +179,8 @@
             </div>
 
             <div class="fr-footer-bottom">
-                <span>&copy; 2026 FreshRoute. Retail Inventory &amp; Waste Intelligence.</span>
-                <span>Precision shelf-life tracking</span>
+                <span>&copy; 2026 FreshRoute. Retail Inventory &amp; Shelf-Life Operations.</span>
+                <span>Consistent 8px editorial interface</span>
             </div>
         </div>
     </footer>
@@ -191,14 +191,14 @@
             <header class="fresh-chat-header">
                 <div>
                     <strong>FreshRoute Assistant</strong>
-                    <span>Ask about the platform or live inventory</span>
+                    <span>Ask about store operations or active stock</span>
                 </div>
                 <button class="fresh-chat-close" type="button" aria-label="Close chat">
                     <i data-lucide="x" style="width:16px;height:16px;" aria-hidden="true"></i>
                 </button>
             </header>
             <div class="fresh-chat-messages" id="freshChatMessages" role="log" aria-live="polite">
-                <p class="fresh-chat-message assistant">Hi! I can help you navigate FreshRoute or answer questions about your active inventory.</p>
+                <p class="fresh-chat-message assistant">Hi! Ask me how to use FreshRoute or query your active inventory and expiry risk.</p>
             </div>
             <form class="fresh-chat-form" id="freshChatForm">
                 {% csrf_token %}
@@ -213,8 +213,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer></script>
     <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-    <script src="{% static 'js/app.js' %}?v=5" defer></script>
-    <script src="{% static 'js/chatbot.js' %}?v=2" defer></script>
+    <script src="{% static 'js/app.js' %}?v=6" defer></script>
+    <script src="{% static 'js/chatbot.js' %}?v=3" defer></script>
 
     {% block extra_js %}{% endblock %}
 </body>
